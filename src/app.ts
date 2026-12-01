@@ -1,5 +1,18 @@
-import express from "express";
+import express, { type Request, type Response } from "express";
+import cors from "cors";
+import config from "./config";
+import { authRouter } from "./modules/auth/auth.routes";
 
 const app = express();
+
+app.use(cors({ origin: config.origin }));
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+app.use("/api/v1/auth", authRouter);
+
+app.get("/", (req: Request, res: Response) => {
+  res.send({ message: "The server is running!" });
+});
 
 export default app;
