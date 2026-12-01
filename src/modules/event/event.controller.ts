@@ -1,7 +1,12 @@
 import type { RequestHandler } from "express";
 import { eventServices } from "./event.services";
-import type { ICreateEventInput, IEvent, IEventQuery } from "./event.interface";
+import type {
+  ICreateEventInput,
+  IEventQuery,
+  IUpdateEventInput,
+} from "./event.interface";
 import { AppError } from "../../middleware/error.middleware";
+import { parsePositiveIntId } from "../../utils/idValidator";
 
 const createEvent: RequestHandler = async (req, res, next) => {
   try {
@@ -53,8 +58,11 @@ const getAllEvents: RequestHandler = async (req, res, next) => {
 
 const getEventById: RequestHandler = async (req, res, next) => {
   try {
-    const id = Number(req.params.id);
-    const result = await eventServices.getEventById(id);
+    const rawEventId = req.params.id;
+    const eventId = parsePositiveIntId(
+      typeof rawEventId === "string" ? rawEventId : undefined,
+    );
+    const result = await eventServices.getEventById(eventId);
     res.status(200).json({
       success: true,
       message: "Event retrieved successfully",
@@ -72,8 +80,43 @@ const getEventById: RequestHandler = async (req, res, next) => {
   }
 };
 
+const updateEventById: RequestHandler = async (req, res, next) => {
+  try {
+    if (!req.user) {
+      throw new AppError("Authentication required.", 401);
+    }
+
+    const rawEventId = req.params.id;
+    const eventId = parsePositiveIntId(
+      typeof rawEventId === "string" ? rawEventId : undefined,
+    );
+    const updatedEvent = await eventServices.updateEventById(
+      eventId,
+      req.body as IUpdateEventInput,
+      req.user,
+    );
+
+    res.status(200).json({
+      success: true,
+      message: "Event updated successfully",
+      data: updatedEvent,
+    });
+  } catch (error: unknown) {
+    if (error instanceof AppError) {
+      res.status(error.statusCode).json({
+        success: false,
+        message: error.message,
+      });
+      return;
+    }
+
+    next(error);
+  }
+};
+
 export const eventController = {
   createEvent,
   getAllEvents,
   getEventById,
+  updateEventById,
 };

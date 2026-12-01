@@ -31,6 +31,27 @@ export interface ICreateEventInput {
   organizer_id: number;
 }
 
+export interface IUpdateEventInput {
+  title?: string;
+  description?: string;
+  category?: string;
+  date?: string | Date;
+  location?: string;
+  total_seats?: number;
+  price?: number;
+}
+
+export interface IUpdateEventRecord {
+  title?: string;
+  description?: string;
+  category?: string;
+  date?: Date;
+  location?: string;
+  total_seats?: number;
+  available_seats?: number;
+  price?: number;
+}
+
 export interface IEventQuery {
   search?: string;
 }

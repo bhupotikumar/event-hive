@@ -1,6 +1,11 @@
 import { pool } from "../../config/db";
 import { AppError } from "../../middleware/error.middleware";
-import type { ICreateEventInput, IEvent, IEventQuery } from "./event.interface";
+import type {
+  ICreateEventInput,
+  IEvent,
+  IEventQuery,
+  IUpdateEventRecord,
+} from "./event.interface";
 
 const createEvent = async (data: ICreateEventInput): Promise<IEvent> => {
   const {
@@ -72,7 +77,7 @@ const getAllEvents = async (query: IEventQuery = {}) => {
   return events;
 };
 
-const getEventById = async (id: number): Promise<IEvent> => {
+const findEventById = async (eventId: number): Promise<IEvent | null> => {
   const result = await pool.query<IEvent>(
     `
     SELECT
@@ -100,7 +105,7 @@ const getEventById = async (id: number): Promise<IEvent> => {
     LEFT JOIN users u ON e.organizer_id = u.id
     WHERE e.id = $1
     `,
-    [id],
+    [eventId],
   );
   const event = result.rows[0];
 
@@ -110,8 +115,67 @@ const getEventById = async (id: number): Promise<IEvent> => {
   return event;
 };
 
+const getConfirmedTicketsSold = async (eventId: number): Promise<number> => {
+  const result = await pool.query<{ total_sold: string }>(
+    `
+    SELECT COALESCE(SUM(tickets_booked), 0)::text AS total_sold
+    FROM bookings
+    WHERE event_id = $1
+      AND status = 'confirmed'
+    `,
+    [eventId],
+  );
+
+  return Number(result.rows[0]?.total_sold ?? 0);
+};
+
+const updateEventById = async (
+  eventId: number,
+  updates: IUpdateEventRecord,
+): Promise<IEvent | null> => {
+  const setClauses: string[] = [];
+  const values: unknown[] = [];
+
+  const fieldEntries: Array<[keyof IUpdateEventRecord, unknown]> = [
+    ["title", updates.title],
+    ["description", updates.description],
+    ["category", updates.category],
+    ["date", updates.date],
+    ["location", updates.location],
+    ["total_seats", updates.total_seats],
+    ["available_seats", updates.available_seats],
+    ["price", updates.price],
+  ];
+
+  for (const [column, value] of fieldEntries) {
+    if (value !== undefined) {
+      values.push(value);
+      setClauses.push(`${column} = $${values.length}`);
+    }
+  }
+
+  if (setClauses.length === 0) {
+    return findEventById(eventId);
+  }
+
+  setClauses.push("updated_at = NOW()");
+  values.push(eventId);
+
+  const sql = `
+    UPDATE events
+    SET ${setClauses.join(", ")}
+    WHERE id = $${values.length}
+    RETURNING *
+  `;
+
+  const result = await pool.query<IEvent>(sql, values);
+  return result.rows[0] ?? null;
+};
+
 export const eventRepository = {
   createEvent,
   getAllEvents,
-  getEventById,
+  findEventById,
+  updateEventById,
+  getConfirmedTicketsSold,
 };

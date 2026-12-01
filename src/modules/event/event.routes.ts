@@ -16,7 +16,8 @@ router.get("/", eventController.getAllEvents);
 
 router.get("/:id", eventController.getEventById);
 
-// router.patch("/:id");
+router.patch("/:id", authenticate, authorizeRoles("organizer"), eventController.updateEventById);
+
 // router.delete("/:");
 
 export const eventRouter = router;
