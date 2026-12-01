@@ -23,3 +23,7 @@ export interface ICreateEventInput {
   price: number;
   organizer_id: number;
 }
+
+export interface IEventQuery {
+  search?: string;
+}

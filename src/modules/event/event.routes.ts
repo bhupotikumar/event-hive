@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { authenticate } from "../../middleware/auth.middleware";
 import { authorizeRoles } from "../../middleware/role.middleware";
-import { eventCotroller } from "./event.controller";
+import { eventController } from "./event.controller";
 
 const router = Router();
 
@@ -9,10 +9,11 @@ router.post(
   "/",
   authenticate,
   authorizeRoles("organizer"),
-  eventCotroller.createEvent,
+  eventController.createEvent,
 );
 
-// router.get("/");
+router.get("/", eventController.getAllEvents);
+
 // router.get("/:id");
 // router.patch("/:id");
 // router.delete("/:");

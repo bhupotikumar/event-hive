@@ -1,6 +1,6 @@
 import type { RequestHandler } from "express";
 import { eventServices } from "./event.services";
-import type { ICreateEventInput } from "./event.interface";
+import type { ICreateEventInput, IEventQuery } from "./event.interface";
 import { AppError } from "../../middleware/error.middleware";
 
 const createEvent: RequestHandler = async (req, res, next) => {
@@ -21,14 +21,37 @@ const createEvent: RequestHandler = async (req, res, next) => {
         success: false,
         message: error.message,
       });
+      return;
     }
-
-    res.status(500).json({
-      success: true,
-      message: "Internal server error",
-    });
     next(error);
   }
 };
 
-export const eventCotroller = { createEvent };
+const getAllEvents: RequestHandler = async (req, res, next) => {
+  try {
+    const search =
+      typeof req.query.search === "string" ? req.query.search : undefined;
+    const query: IEventQuery | undefined = search ? { search } : undefined;
+    const result = await eventServices.getAllEvents(query);
+
+    res.status(200).json({
+      success: true,
+      message: "Events retrieved successfully",
+      data: result,
+    });
+  } catch (error: unknown) {
+    if (error instanceof AppError) {
+      res.status(error.statusCode).json({
+        success: false,
+        message: error.message,
+      });
+      return;
+    }
+    next(error);
+  }
+};
+
+export const eventController = {
+  createEvent,
+  getAllEvents,
+};

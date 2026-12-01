@@ -1,4 +1,4 @@
-import type { ICreateEventInput, IEvent } from "./event.interface";
+import type { ICreateEventInput, IEvent, IEventQuery } from "./event.interface";
 import { eventRepository } from "./event.repository";
 
 const createEvent = async (
@@ -11,4 +11,18 @@ const createEvent = async (
   return event;
 };
 
-export const eventServices = { createEvent };
+const getAllEvents = async (query: IEventQuery = {}): Promise<IEvent[]> => {
+  const trimmedSearch =
+    typeof query.search === "string" ? query.search.trim() : undefined;
+  const events = await eventRepository.getAllEvents({
+    ...(trimmedSearch && trimmedSearch.length > 0
+      ? { search: trimmedSearch }
+      : {}),
+  });
+  return events;
+};
+
+export const eventServices = {
+  createEvent,
+  getAllEvents,
+};
