@@ -1,6 +1,12 @@
 import { AppError, isPgErrorWithCode } from "../../middleware/error.middleware";
+import { jwtHelpers } from "../../utils/jwtHelpers";
 import { passwordHelpers } from "../../utils/passwordHelpers";
-import type { IPublicUser, IRegisterUserInput } from "./auth.interface";
+import type {
+  ILoginUserInput,
+  ILoginUserResult,
+  IPublicUser,
+  IRegisterUserInput,
+} from "./auth.interface";
 import { authRepository } from "./auth.repository";
 
 const register = async (payload: IRegisterUserInput): Promise<IPublicUser> => {
@@ -25,4 +31,33 @@ const register = async (payload: IRegisterUserInput): Promise<IPublicUser> => {
   }
 };
 
-export const authServices = { register };
+const login = async (payload: ILoginUserInput): Promise<ILoginUserResult> => {
+  const { email, password } = payload;
+  const normalizedEmail = email.trim().toLowerCase();
+
+  const user = await authRepository.findUserByEmail(normalizedEmail);
+
+  if (!user) {
+    throw new AppError("Invalid email or password.", 401);
+  }
+
+  const isPasswordValid = passwordHelpers.comparePassword(
+    password,
+    user?.password,
+  );
+  if (!isPasswordValid) {
+    throw new AppError("Invalid email or password.", 400);
+  }
+
+  const token = jwtHelpers.signAccessToken({ id: user.id, role: user.role });
+
+  const publicUser: IPublicUser = {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    role: user.role,
+  };
+  return { token, user: publicUser };
+};
+
+export const authServices = { register, login };

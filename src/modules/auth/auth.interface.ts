@@ -15,6 +15,15 @@ export interface IRegisterUserInput {
   password: string;
   role?: UserRole;
 }
+export interface ILoginUserInput {
+  email: string;
+  password: string;
+}
+
+export interface ILoginUserResult {
+  user: IPublicUser;
+  token: string;
+}
 
 export type IPublicUser = Omit<IUser, "password">;
 

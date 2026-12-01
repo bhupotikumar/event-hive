@@ -1,5 +1,5 @@
 import { pool } from "../../config/db";
-import type { IPublicUser, IRegisterUserInput } from "./auth.interface";
+import type { IPublicUser, IRegisterUserInput, IUser } from "./auth.interface";
 
 const createUser = async (data: IRegisterUserInput): Promise<IPublicUser> => {
   const { name, email, password, role } = data;
@@ -20,4 +20,17 @@ const createUser = async (data: IRegisterUserInput): Promise<IPublicUser> => {
   return user;
 };
 
-export const authRepository = { createUser };
+const findUserByEmail = async (email: string): Promise<IUser | null> => {
+  const result = await pool.query<IUser>(
+    `
+    SELECT id, name, email, password, role
+    FROM users
+    WHERE email = $1
+    `,
+    [email],
+  );
+
+  return result.rows[0] ?? null;
+};
+
+export const authRepository = { createUser, findUserByEmail };
