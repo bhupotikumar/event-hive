@@ -14,7 +14,8 @@ router.post(
 
 router.get("/", eventController.getAllEvents);
 
-// router.get("/:id");
+router.get("/:id", eventController.getEventById);
+
 // router.patch("/:id");
 // router.delete("/:");
 

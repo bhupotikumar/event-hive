@@ -1,6 +1,6 @@
 import type { RequestHandler } from "express";
 import { eventServices } from "./event.services";
-import type { ICreateEventInput, IEventQuery } from "./event.interface";
+import type { ICreateEventInput, IEvent, IEventQuery } from "./event.interface";
 import { AppError } from "../../middleware/error.middleware";
 
 const createEvent: RequestHandler = async (req, res, next) => {
@@ -51,7 +51,29 @@ const getAllEvents: RequestHandler = async (req, res, next) => {
   }
 };
 
+const getEventById: RequestHandler = async (req, res, next) => {
+  try {
+    const id = Number(req.params.id);
+    const result = await eventServices.getEventById(id);
+    res.status(200).json({
+      success: true,
+      message: "Event retrieved successfully",
+      data: result,
+    });
+  } catch (error) {
+    if (error instanceof AppError) {
+      res.status(error.statusCode).json({
+        success: false,
+        message: error.message,
+      });
+      return;
+    }
+    next(error);
+  }
+};
+
 export const eventController = {
   createEvent,
   getAllEvents,
+  getEventById,
 };

@@ -1,3 +1,9 @@
+export interface IEventOrganizer {
+  id: number;
+  name: string;
+  email: string;
+}
+
 export interface IEvent {
   id: number;
   title: string;
@@ -9,6 +15,7 @@ export interface IEvent {
   available_seats: number;
   price: number;
   organizer_id: number;
+  organizer?: IEventOrganizer | null;
   created_at: Date;
   updated_at: Date;
 }

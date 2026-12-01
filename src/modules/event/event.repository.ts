@@ -72,7 +72,46 @@ const getAllEvents = async (query: IEventQuery = {}) => {
   return events;
 };
 
+const getEventById = async (id: number): Promise<IEvent> => {
+  const result = await pool.query<IEvent>(
+    `
+    SELECT
+      e.id,
+      e.title,
+      e.description,
+      e.category,
+      e.date,
+      e.location,
+      e.total_seats,
+      e.available_seats,
+      e.price,
+      e.organizer_id,
+      CASE
+        WHEN u.id IS NULL THEN NULL
+        ELSE json_build_object(
+          'id', u.id,
+          'name', u.name,
+          'email', u.email
+        )
+      END AS organizer,
+      e.created_at,
+      e.updated_at
+    FROM events e
+    LEFT JOIN users u ON e.organizer_id = u.id
+    WHERE e.id = $1
+    `,
+    [id],
+  );
+  const event = result.rows[0];
+
+  if (!event) {
+    throw new AppError("The event is not founded!", 404);
+  }
+  return event;
+};
+
 export const eventRepository = {
   createEvent,
   getAllEvents,
+  getEventById,
 };

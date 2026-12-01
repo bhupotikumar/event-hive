@@ -22,7 +22,13 @@ const getAllEvents = async (query: IEventQuery = {}): Promise<IEvent[]> => {
   return events;
 };
 
+const getEventById = async (id: number) => {
+  const event = await eventRepository.getEventById(id);
+  return event;
+};
+
 export const eventServices = {
   createEvent,
   getAllEvents,
+  getEventById,
 };
