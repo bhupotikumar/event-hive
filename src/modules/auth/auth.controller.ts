@@ -5,6 +5,17 @@ import { AppError } from "../../middleware/error.middleware";
 
 const register: RequestHandler = async (req, res, next) => {
   try {
+    if (
+      !req.body ||
+      typeof req.body !== "object" ||
+      Object.keys(req.body).length === 0
+    ) {
+      res.status(400).json({
+        success: false,
+        message: "Request body is required.",
+      });
+      return;
+    }
     const user = await authServices.register(req.body as IRegisterUserInput);
 
     res.status(201).json({
@@ -26,6 +37,18 @@ const register: RequestHandler = async (req, res, next) => {
 
 const login: RequestHandler = async (req, res, next) => {
   try {
+    if (
+      !req.body ||
+      typeof req.body !== "object" ||
+      Object.keys(req.body).length === 0
+    ) {
+      res.status(400).json({
+        success: false,
+        message: "Request body is required.",
+      });
+      return;
+    }
+
     const result = await authServices.login(req.body as ILoginUserInput);
 
     res.status(200).json({

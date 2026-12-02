@@ -10,6 +10,14 @@ const bookEventTickets: RequestHandler = async (req, res, next) => {
       throw new AppError("Authentication required.", 401);
     }
 
+    if (
+      !req.body ||
+      typeof req.body !== "object" ||
+      Object.keys(req.body).length === 0
+    ) {
+      throw new AppError("Booking details are required.", 400);
+    }
+
     const booking = await bookingsServices.bookEventTickets(
       req.body as ICreateBookingInput,
       req.user,

@@ -10,9 +10,24 @@ import parsePositiveIntId from "../../utils/idValidator";
 
 const createEvent: RequestHandler = async (req, res, next) => {
   try {
+    const userId = Number(req.user?.id);
+    if (!req.user?.id || Number.isNaN(userId) || userId <= 0) {
+      next(new AppError("Unauthorized: valid user ID is missing.", 401));
+      return;
+    }
+
+    if (
+      !req.body ||
+      typeof req.body !== "object" ||
+      Object.keys(req.body).length === 0
+    ) {
+      next(new AppError("Request body is required.", 400));
+      return;
+    }
+
     const result = await eventServices.createEvent(
       req.body as ICreateEventInput,
-      Number(req.user?.id),
+      userId,
     );
 
     res.status(201).json({

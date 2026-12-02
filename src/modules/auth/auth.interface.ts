@@ -9,6 +9,8 @@ export interface IUser {
   created_at?: Date;
 }
 
+export type IPublicUser = Omit<IUser, "password">;
+
 export interface IRegisterUserInput {
   name: string;
   email: string;
@@ -21,11 +23,9 @@ export interface ILoginUserInput {
 }
 
 export interface ILoginUserResult {
-  user: IPublicUser;
   token: string;
+  user: IPublicUser;
 }
-
-export type IPublicUser = Omit<IUser, "password">;
 
 export interface JwtUserPayload {
   id: number;
