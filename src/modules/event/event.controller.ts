@@ -114,9 +114,40 @@ const updateEventById: RequestHandler = async (req, res, next) => {
   }
 };
 
+const deleteEventById: RequestHandler = async (req, res, next) => {
+  try {
+    if (!req.user) {
+      throw new AppError("Authentication required.", 401);
+    }
+
+    const rawEventId = req.params.id;
+    const eventId = parsePositiveIntId(
+      typeof rawEventId === "string" ? rawEventId : undefined,
+    );
+    await eventServices.deleteEventById(eventId, req.user);
+
+    res.status(200).json({
+      success: true,
+      message: "Event deleted successfully",
+      data: null,
+    });
+  } catch (error: unknown) {
+    if (error instanceof AppError) {
+      res.status(error.statusCode).json({
+        success: false,
+        message: error.message,
+      });
+      return;
+    }
+
+    next(error);
+  }
+};
+
 export const eventController = {
   createEvent,
   getAllEvents,
   getEventById,
   updateEventById,
+  deleteEventById,
 };

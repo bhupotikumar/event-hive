@@ -177,9 +177,39 @@ const updateEventById = async (
   return updatedEvent;
 };
 
+const deleteEventById = async (
+  eventId: number,
+  currentUser: JwtUserPayload,
+): Promise<null> => {
+  const existingEvent = await eventRepository.findEventById(eventId);
+  if (!existingEvent) {
+    throw new AppError("Event not found.", 404);
+  }
+
+  if (existingEvent.organizer_id !== currentUser.id) {
+    throw new AppError("You do not have permission to delete this event.", 403);
+  }
+
+  const hasConfirmed = await eventRepository.hasConfirmedBookings(eventId);
+  if (hasConfirmed) {
+    throw new AppError(
+      "Cannot delete an event that has confirmed bookings.",
+      400,
+    );
+  }
+
+  const deleted = await eventRepository.deleteEventById(eventId);
+  if (!deleted) {
+    throw new AppError("Event not found.", 404);
+  }
+
+  return null;
+};
+
 export const eventServices = {
   createEvent,
   getAllEvents,
   getEventById,
   updateEventById,
+  deleteEventById,
 };

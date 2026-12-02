@@ -172,10 +172,41 @@ const updateEventById = async (
   return result.rows[0] ?? null;
 };
 
+const hasConfirmedBookings = async (eventId: number): Promise<boolean> => {
+  const result = await pool.query<{ exists: boolean }>(
+    `
+    SELECT EXISTS (
+      SELECT 1
+      FROM bookings
+      WHERE event_id = $1
+        AND status = 'confirmed'
+    ) AS exists
+    `,
+    [eventId],
+  );
+
+  return Boolean(result.rows[0]?.exists);
+};
+
+const deleteEventById = async (eventId: number): Promise<boolean> => {
+  const result = await pool.query(
+    `
+    DELETE FROM events
+    WHERE id = $1
+    RETURNING id
+    `,
+    [eventId],
+  );
+
+  return (result.rowCount ?? 0) > 0;
+};
+
 export const eventRepository = {
   createEvent,
   getAllEvents,
   findEventById,
   updateEventById,
   getConfirmedTicketsSold,
+  hasConfirmedBookings,
+  deleteEventById,
 };
