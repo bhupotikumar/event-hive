@@ -5,7 +5,7 @@ import type {
   IEvent,
   IEventQuery,
   IUpdateEventRecord,
-} from "./event.interface";
+} from "./events.interface";
 
 const createEvent = async (data: ICreateEventInput): Promise<IEvent> => {
   const {

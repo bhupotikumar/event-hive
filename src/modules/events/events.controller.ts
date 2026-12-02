@@ -1,12 +1,12 @@
 import type { RequestHandler } from "express";
-import { eventServices } from "./event.services";
+import { eventServices } from "./events.services";
 import type {
   ICreateEventInput,
   IEventQuery,
   IUpdateEventInput,
-} from "./event.interface";
+} from "./events.interface";
 import { AppError } from "../../middleware/error.middleware";
-import { parsePositiveIntId } from "../../utils/idValidator";
+import parsePositiveIntId from "../../utils/idValidator";
 
 const createEvent: RequestHandler = async (req, res, next) => {
   try {

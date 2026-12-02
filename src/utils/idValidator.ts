@@ -1,14 +1,25 @@
 import { AppError } from "../middleware/error.middleware";
 
-export const parsePositiveIntId = (rawId: string | undefined): number => {
-  if (!rawId || !/^\d+$/.test(rawId)) {
-    throw new AppError("Invalid event ID.", 400);
+const parsePositiveIntId = (value: unknown, fieldName = "id"): number => {
+  let num: number;
+
+  if (typeof value === "number") {
+    num = value;
+  } else if (typeof value === "string") {
+    const trimmed = value.trim();
+    if (!/^\d+$/.test(trimmed)) {
+      throw new AppError(`${fieldName} must be a positive integer.`, 400);
+    }
+    num = Number(trimmed);
+  } else {
+    throw new AppError(`${fieldName} must be a positive integer.`, 400);
   }
 
-  const parsed = Number(rawId);
-  if (!Number.isSafeInteger(parsed) || parsed <= 0) {
-    throw new AppError("Invalid event ID.", 400);
+  if (!Number.isInteger(num) || !Number.isSafeInteger(num) || num <= 0) {
+    throw new AppError(`${fieldName} must be a positive integer.`, 400);
   }
 
-  return parsed;
+  return num;
 };
+
+export default parsePositiveIntId;

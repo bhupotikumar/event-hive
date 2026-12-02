@@ -6,8 +6,8 @@ import type {
   IEventQuery,
   IUpdateEventInput,
   IUpdateEventRecord,
-} from "./event.interface";
-import { eventRepository } from "./event.repository";
+} from "./events.interface";
+import { eventRepository } from "./events.repository";
 
 const createEvent = async (
   payload: ICreateEventInput,
