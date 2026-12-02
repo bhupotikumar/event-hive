@@ -3,7 +3,7 @@
 RESTful backend API for event management and ticket booking built with **Node.js**, **Express**, **TypeScript**, and **PostgreSQL**.
 
 - **Live Deployment URL:** `https://event-hive-drab.vercel.app/`
-- **Interview Video:** `https://drive.google.com/file/d/194Bq32qgqim4kVYsMyo0YwaNCsd4NVZB/view?usp=sharing>`
+- **Interview Video:** `https://drive.google.com/file/d/194Bq32qgqim4kVYsMyo0YwaNCsd4NVZB/view?usp=sharing`
 
 ---
 
